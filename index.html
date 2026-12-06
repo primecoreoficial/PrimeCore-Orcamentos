@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrimeCore | Orçamentos</title>
+<style>
+:root{--red:#d71920;--black:#111;--muted:#666;--line:#ddd}*{box-sizing:border-box}body{margin:0;background:#f2f2f2;color:#171717;font:15px Arial,sans-serif}.wrap{max-width:900px;margin:28px auto;padding:0 16px}.sheet{background:#fff;padding:30px;border-top:7px solid var(--red);box-shadow:0 4px 24px #0001}.head{display:flex;justify-content:space-between;gap:20px;align-items:center;border-bottom:2px solid #111;padding-bottom:18px;margin-bottom:22px}.brand{font-size:30px;font-weight:900;letter-spacing:-1px}.brand span{color:var(--red)}.sub{color:var(--muted);font-size:12px;letter-spacing:2px}.logo{max-width:130px;max-height:65px;object-fit:contain}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12px;font-weight:bold;color:#555}.field input,.field textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:5px;font:inherit}.field textarea{min-height:78px}.wide{grid-column:1/-1}h2{font-size:15px;text-transform:uppercase;border-bottom:1px solid #ddd;padding-bottom:8px;margin:24px 0 12px}.item{display:grid;grid-template-columns:1fr 90px 120px 38px;gap:8px;margin:8px 0}.item input{min-width:0;padding:10px;border:1px solid #ccc;border-radius:5px}.btn{border:0;border-radius:5px;padding:10px 14px;cursor:pointer;font-weight:bold}.primary{background:var(--red);color:white}.dark{background:#222;color:white}.light{background:#eee;color:#222}.remove{background:#eee;color:#b00}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.totals{margin:20px 0 0 auto;max-width:340px}.totalrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee}.grand{font-size:22px;font-weight:900;color:var(--red);border:0}.hint{font-size:12px;color:#666;margin-top:5px}.footer{margin-top:28px;padding-top:12px;border-top:1px solid #ddd;color:#666;font-size:11px;text-align:center}
+@media(max-width:600px){.sheet{padding:18px}.head{align-items:flex-start}.brand{font-size:25px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.item{grid-template-columns:1fr 70px 90px 34px}.item input{padding:8px}.totals{max-width:none}}
+@media print{body{background:white}.wrap{margin:0;padding:0;max-width:none}.sheet{box-shadow:none;border-top:5px solid var(--red);padding:18px}.no-print{display:none!important}input,textarea{border:0!important;padding:4px 0!important;appearance:none}.item input{border:0!important}.field label{color:#333}.footer{margin-top:18px}}
+</style>
+</head>
+<body><main class="wrap"><section class="sheet">
+<header class="head"><div><div class="brand">PRIME<span>CORE</span></div><div class="sub">TECNOLOGIA QUE FUNCIONA</div></div><div style="text-align:right"><img id="logoPreview" class="logo" alt="" hidden><div class="no-print"><label class="hint" for="logoInput">Adicionar logo (opcional)</label><input id="logoInput" type="file" accept="image/*"></div></div></header>
+<div class="grid">
+<div class="field"><label>ORÇAMENTO / OS Nº</label><input id="numero" placeholder="Ex.: 001"></div>
+<div class="field"><label>DATA</label><input id="data" type="date"></div>
+<div class="field"><label>CLIENTE</label><input id="cliente" placeholder="Nome do cliente"></div>
+<div class="field"><label>TELEFONE</label><input id="telefone" placeholder="(00) 00000-0000"></div>
+<div class="field"><label>VALIDADE DO ORÇAMENTO</label><input id="validade" placeholder="Ex.: 7 dias"></div>
+</div>
+<h2>Serviços e produtos</h2><div id="items"></div>
+<div class="actions no-print"><button class="btn dark" id="add">+ Adicionar item</button></div>
+<h2>Busca e entrega</h2>
+<div class="grid">
+<div class="field"><label>QUILÔMETROS TOTAIS (IDA + VOLTA)</label><input id="km" type="number" min="0" step="0.1" value="0"></div>
+<div class="field"><label>TAXA ADICIONAL DE DESLOCAMENTO (R$)</label><input id="taxa" type="number" min="0" step="0.01" value="0"></div>
+</div><p class="hint">Estimativa de combustível: distância total ÷ 9 km/L × R$ 3,90/L.</p>
+<div class="totals"><div class="totalrow"><span>Itens</span><strong id="subtotal">R$ 0,00</strong></div><div class="totalrow"><span>Combustível</span><strong id="combustivel">R$ 0,00</strong></div><div class="totalrow"><span>Taxa adicional</span><strong id="taxaView">R$ 0,00</strong></div><div class="totalrow grand"><span>TOTAL</span><span id="total">R$ 0,00</span></div></div>
+<h2>Observações</h2><div class="field"><textarea id="obs" placeholder="Condições, detalhes do serviço, formas de pagamento..."></textarea></div>
+<div class="footer">PRIMECORE · Tecnologia que funciona</div>
+<div class="actions no-print"><button class="btn primary" id="pdf">Gerar PDF / Imprimir</button><button class="btn light" id="clear">Limpar orçamento</button></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id), money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function addItem(desc='',qty=1,price=0){const row=document.createElement('div');row.className='item';row.innerHTML='<input class="desc" aria-label="Descrição" placeholder="Descrição do serviço ou produto"><input class="qty" aria-label="Quantidade" type="number" min="0" step="1" value="1"><input class="price" aria-label="Preço unitário" type="number" min="0" step="0.01" value="0"><button class="btn remove no-print" type="button" aria-label="Remover">×</button>';row.querySelector('.desc').value=desc;row.querySelector('.qty').value=qty;row.querySelector('.price').value=price;row.addEventListener('input',calc);row.querySelector('button').onclick=()=>{row.remove();calc()};$('items').appendChild(row);calc()}
+function calc(){let subtotal=0;document.querySelectorAll('.item').forEach(r=>subtotal+=Math.max(0,+r.querySelector('.qty').value||0)*Math.max(0,+r.querySelector('.price').value||0));const fuel=Math.max(0,+$('km').value||0)/9*3.9,tax=Math.max(0,+$('taxa').value||0);$('subtotal').textContent=money(subtotal);$('combustivel').textContent=money(fuel);$('taxaView').textContent=money(tax);$('total').textContent=money(subtotal+fuel+tax)}
+$('add').onclick=()=>addItem();$('km').oninput=calc;$('taxa').oninput=calc;$('pdf').onclick=()=>window.print();$('clear').onclick=()=>{if(confirm('Limpar todos os dados deste orçamento?')){['numero','cliente','telefone','validade','km','taxa','obs'].forEach(id=>$(id).value=id==='km'||id==='taxa'?'0':'');$('data').value=new Date().toISOString().slice(0,10);$('items').innerHTML='';addItem();}};$('logoInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=$('logoPreview');img.src=URL.createObjectURL(f);img.hidden=false};$('data').value=new Date().toISOString().slice(0,10);addItem();
+</script></body></html>
